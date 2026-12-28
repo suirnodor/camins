@@ -24,17 +24,28 @@
   <section id="pantallaInici" class="inici">
     <div class="inici-contingut">
 
-      <!-- Ilustración animada: caminos que se dibujan solos -->
+      <!-- Ilustración animada (v0.6): enseña la regla del juego.
+           1) Se dibujan 4 caminos, pero el verde va por el atajo corto.
+           2) Las 2 casillas vacías parpadean en rojo: ¡error, hay huecos!
+           3) El verde se borra y se redibuja por el camino largo.
+           4) Tablero lleno: el marco se ilumina en verde (correcto).
+           Coordenadas: x = columna + 0.5, y = fila + 0.5. -->
       <svg class="logo" viewBox="0 0 5 5" aria-hidden="true">
         <g class="logo-graella"></g>
-        <polyline class="logo-cami c1" pathLength="1" points="0.5,0.5 2.5,0.5 2.5,2.5" />
-        <polyline class="logo-cami c2" pathLength="1" points="4.5,0.5 4.5,4.5" />
-        <polyline class="logo-cami c3" pathLength="1" points="0.5,1.5 0.5,4.5 2.5,4.5" />
-        <polyline class="logo-cami c4" pathLength="1" points="1.5,1.5 1.5,3.5 3.5,3.5 3.5,1.5" />
-        <circle cx="0.5" cy="0.5" r="0.3" fill="#ff5c7a" /><circle cx="2.5" cy="2.5" r="0.3" fill="#ff5c7a" />
-        <circle cx="4.5" cy="0.5" r="0.3" fill="#42d6a4" /><circle cx="4.5" cy="4.5" r="0.3" fill="#42d6a4" />
-        <circle cx="0.5" cy="1.5" r="0.3" fill="#5aa2ff" /><circle cx="2.5" cy="4.5" r="0.3" fill="#5aa2ff" />
-        <circle cx="1.5" cy="1.5" r="0.3" fill="#ffd166" /><circle cx="3.5" cy="1.5" r="0.3" fill="#ffd166" />
+        <!-- Casillas vacías del paso 2 (fila 2 y 3, columna 1) -->
+        <rect class="logo-forat" x="1.06" y="2.06" width="0.88" height="0.88" rx="0.14" />
+        <rect class="logo-forat" x="1.06" y="3.06" width="0.88" height="0.88" rx="0.14" />
+        <polyline class="logo-cami c1" pathLength="1" points="0.5,0.5 4.5,0.5 4.5,2.5" />
+        <polyline class="logo-cami c3" pathLength="1" points="0.5,1.5 0.5,4.5 4.5,4.5 4.5,3.5" />
+        <polyline class="logo-cami c4" pathLength="1" points="1.5,1.5 3.5,1.5 3.5,3.5" />
+        <polyline class="logo-cami c2-curt" pathLength="1" points="2.5,2.5 2.5,3.5" />
+        <polyline class="logo-cami c2-llarg" pathLength="1" points="2.5,2.5 1.5,2.5 1.5,3.5 2.5,3.5" />
+        <circle cx="0.5" cy="0.5" r="0.3" fill="#ff5c7a" /><circle cx="4.5" cy="2.5" r="0.3" fill="#ff5c7a" />
+        <circle cx="2.5" cy="2.5" r="0.3" fill="#42d6a4" /><circle cx="2.5" cy="3.5" r="0.3" fill="#42d6a4" />
+        <circle cx="0.5" cy="1.5" r="0.3" fill="#5aa2ff" /><circle cx="4.5" cy="3.5" r="0.3" fill="#5aa2ff" />
+        <circle cx="1.5" cy="1.5" r="0.3" fill="#ffd166" /><circle cx="3.5" cy="3.5" r="0.3" fill="#ffd166" />
+        <!-- Marco verde final: tablero lleno = nivel superado -->
+        <rect class="logo-correcte" x="0.03" y="0.03" width="4.94" height="4.94" rx="0.3" />
       </svg>
 
       <h1 class="inici-titol">Camins</h1>
