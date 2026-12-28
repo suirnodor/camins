@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10172a">
+<title>Color Links — Suirnodor Games</title>
+<style>
+:root{--bg:#10172a;--panel:#19233b;--panel2:#202d49;--text:#f4f7ff;--muted:#a9b5cf;--accent:#8b7cff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#29375c 0,#10172a 48%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:center;padding:18px}
+.app{width:min(100%,560px);display:flex;flex-direction:column;gap:14px}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:850;letter-spacing:.4px;font-size:19px}.brand span{color:#8b7cff}.studio{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}.panel{background:linear-gradient(145deg,#1d2944,#172139);border:1px solid #344365;border-radius:20px;padding:17px;box-shadow:0 12px 35px #05091455}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:10px}.hero h1{font-size:25px;margin:0 0 3px}.hero p{margin:0;color:var(--muted);font-size:13px}.level{background:#2a3656;border-radius:13px;padding:9px 12px;text-align:center;min-width:78px}.level small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}.level strong{font-size:18px}
+.stats{display:flex;gap:8px}.stat{flex:1;background:#111a2e;border-radius:12px;padding:9px;text-align:center}.stat b{display:block;font-size:17px}.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.board-wrap{padding:14px;background:#111a2d;border:1px solid #354466;border-radius:18px;touch-action:none}.board{display:grid;gap:7px;aspect-ratio:1;width:100%;touch-action:none}.cell{border-radius:11px;background:#263451;border:1px solid #344564;position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}.cell.path{background:color-mix(in srgb,var(--c) 32%,#263451);border-color:color-mix(in srgb,var(--c) 65%,#344564)}.cell.endpoint:after{content:"";width:48%;height:48%;border-radius:50%;background:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 65%,transparent),inset 0 2px 3px #ffffff66}.cell.path:not(.endpoint):after{content:"";width:30%;height:30%;border-radius:50%;background:var(--c);opacity:.95}
+.controls{display:flex;gap:9px}.btn{border:0;border-radius:13px;padding:13px 15px;font-weight:750;color:white;background:#344365;cursor:pointer;font-size:14px;flex:1}.btn.primary{background:linear-gradient(135deg,#7667ff,#9a68ed)}.btn:active{transform:scale(.98)}.hint{color:var(--muted);font-size:12px;line-height:1.45;text-align:center}.message{min-height:24px;text-align:center;font-size:13px;color:#c7d2ea}.message.good{color:#75edbb;font-weight:700}.footer{text-align:center;color:#71809f;font-size:10px;letter-spacing:1px;padding:2px}
+@media(min-width:520px){.board-wrap{padding:18px}.board{gap:9px}.cell{border-radius:13px}}
+</style>
+</head>
+<body>
+<main class="app">
+ <header class="top"><div><div class="brand">COLOR <span>LINKS</span></div><div class="studio">A Suirnodor Games project</div></div><div class="studio">HTML5 · Prototype 01</div></header>
+ <section class="panel hero"><div><h1>Conecta los colores</h1><p>Une cada pareja sin cruzar caminos.</p></div><div class="level"><small>Nivel</small><strong id="levelNo">01</strong></div></section>
+ <section class="stats"><div class="stat"><b id="connected">0/4</b><span>Parejas</span></div><div class="stat"><b id="moves">0</b><span>Casillas</span></div><div class="stat"><b id="filled">0%</b><span>Tablero</span></div></section>
+ <section class="panel board-wrap"><div id="board" class="board" aria-label="Tablero del juego"></div></section>
+ <div id="message" class="message">Arrastra desde un punto de color hasta su pareja.</div>
+ <div class="controls"><button class="btn" id="reset">↻ Reiniciar</button><button class="btn primary" id="next" disabled>Siguiente nivel →</button></div>
+ <div class="hint">Consejo: puedes volver atrás por tu propio camino. Los caminos de otros colores no se pueden tocar.</div>
+ <footer class="footer">SUIRNODOR GAMES · JUEGA, PIENSA Y CONECTA</footer>
+</main>
+<script>
+const levels=[
+ {n:4,pairs:[{c:"#ff647c",a:[0,0],b:[0,3]},{c:"#ffd166",a:[1,0],b:[1,3]},{c:"#42d6a4",a:[2,0],b:[2,3]},{c:"#65a7ff",a:[3,0],b:[3,3]}]},
+ {n:4,pairs:[{c:"#ff647c",a:[0,0],b:[3,0]},{c:"#ffd166",a:[0,1],b:[3,1]},{c:"#42d6a4",a:[0,2],b:[3,2]},{c:"#65a7ff",a:[0,3],b:[3,3]}]},
+ {n:5,pairs:[{c:"#ff647c",a:[0,0],b:[0,4]},{c:"#ffd166",a:[1,0],b:[1,4]},{c:"#42d6a4",a:[2,0],b:[2,4]},{c:"#65a7ff",a:[3,0],b:[3,4]},{c:"#bd8cff",a:[4,0],b:[4,4]}]}
+];
+let levelIndex=0, paths={}, active=null, moves=0, won=false;
+const board=document.getElementById('board'), msg=document.getElementById('message');
+const key=(r,c)=>r+','+c, same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+function setup(){
+ const L=levels[levelIndex]; paths={};active=null;moves=0;won=false;
+ board.style.gridTemplateColumns=`repeat(${L.n},1fr)`;board.innerHTML='';
+ const ends={};L.pairs.forEach(p=>{ends[key(...p.a)]=p;ends[key(...p.b)]=p;paths[p.c]=[]});
+ for(let r=0;r<L.n;r++)for(let c=0;c<L.n;c++){
+  const el=document.createElement('div');el.className='cell';el.dataset.r=r;el.dataset.c=c;
+  if(ends[key(r,c)]){el.classList.add('endpoint');el.style.setProperty('--c',ends[key(r,c)].c)}
+  board.appendChild(el);
+ }
+ document.getElementById('levelNo').textContent=String(levelIndex+1).padStart(2,'0');
+ document.getElementById('next').disabled=true;msg.className='message';msg.textContent='Arrastra desde un punto de color hasta su pareja.';
+ update();
+}
+function cellFromPoint(x,y){const el=document.elementFromPoint(x,y);return el?.classList.contains('cell')?el:null}
+function begin(cell){if(won)return;const r=+cell.dataset.r,c=+cell.dataset.c,L=levels[levelIndex];const p=L.pairs.find(p=>same(p.a,[r,c])||same(p.b,[r,c]));if(!p)return;
+ const path=paths[p.c];if(path.length && !same(path[0],[r,c]) && !same(path[path.length-1],[r,c]))return;
+ if(path.length){if(same(path[0],[r,c]))path.reverse();else path.length=0}
+ path.length=0;path.push([r,c]);active=p;render();
+}
+function extend(cell){if(!active||won)return;const r=+cell.dataset.r,c=+cell.dataset.c,path=paths[active.c],last=path[path.length-1];if(!last||same(last,[r,c]))return;
+ if(Math.abs(last[0]-r)+Math.abs(last[1]-c)!==1)return;
+ const existing=path.findIndex(q=>same(q,[r,c]));if(existing>=0){path.splice(existing+1);render();return}
+ for(const color in paths){if(color===active.c)continue;if(paths[color].some(q=>same(q,[r,c])))return}
+ const L=levels[levelIndex],isEnd=same(active.a,[r,c])||same(active.b,[r,c]);
+ if(L.pairs.some(p=>p.c!==active.c&&(same(p.a,[r,c])||same(p.b,[r,c]))))return;
+ path.push([r,c]);moves++;render();
+ if(isEnd){active=null;checkWin()}
+}
+function render(){
+ [...board.children].forEach(el=>{el.classList.remove('path');el.style.removeProperty('--c')});
+ const L=levels[levelIndex];for(const p of L.pairs){for(const q of paths[p.c]){const el=board.children[q[0]*L.n+q[1]];el.classList.add('path');el.style.setProperty('--c',p.c)}}
+ update();
+}
+function update(){const L=levels[levelIndex],done=L.pairs.filter(p=>{const x=paths[p.c];return x.length>1&&(same(x[0],p.a)&&same(x[x.length-1],p.b)||same(x[0],p.b)&&same(x[x.length-1],p.a))}).length;
+ const used=Object.values(paths).reduce((a,p)=>a+p.length,0);document.getElementById('connected').textContent=done+'/'+L.pairs.length;document.getElementById('moves').textContent=moves;document.getElementById('filled').textContent=Math.round(used/(L.n*L.n)*100)+'%';
+}
+function checkWin(){const L=levels[levelIndex],done=L.pairs.every(p=>{const x=paths[p.c];return x.length>1&&(same(x[0],p.a)&&same(x[x.length-1],p.b)||same(x[0],p.b)&&same(x[x.length-1],p.a))});
+ if(done){won=true;msg.className='message good';msg.textContent='¡Muy bien! Has conectado todas las parejas.';document.getElementById('next').disabled=levelIndex===levels.length-1;}}
+board.addEventListener('pointerdown',e=>{const cell=e.target.closest('.cell');if(!cell)return;board.setPointerCapture?.(e.pointerId);begin(cell);e.preventDefault()});
+board.addEventListener('pointermove',e=>{if(!active)return;const cell=cellFromPoint(e.clientX,e.clientY);if(cell)extend(cell);e.preventDefault()});
+board.addEventListener('pointerup',()=>{active=null});
+board.addEventListener('pointercancel',()=>{active=null});
+document.getElementById('reset').onclick=setup;
+document.getElementById('next').onclick=()=>{if(levelIndex<levels.length-1){levelIndex++;setup()}};
+setup();
+</script>
+</body></html>
