@@ -1,12 +1,23 @@
 /* ============================================================
    CAMINS · pantalla.js
-   Dibuja el tablero, gestiona el ratón y el dedo, los botones
-   y los idiomas. Las reglas NO están aquí: se piden a Logica.
+   Dibuja el tablero, gestiona el ratón y el dedo, las pantallas
+   (presentación y juego), los botones, los idiomas y el progreso.
+   Las reglas NO están aquí: se piden a Logica (logica.js).
    ============================================================ */
 
 (function () {
 
   // ---------- Referencias a los elementos de la página ----------
+  const pantallaInici = document.getElementById("pantallaInici");
+  const pantallaJoc = document.getElementById("pantallaJoc");
+  const botoJugar = document.getElementById("botoJugar");
+  const botoNovaPartida = document.getElementById("botoNovaPartida");
+  const capaConfirmar = document.getElementById("capaConfirmar");
+  const botoCancelar = document.getElementById("botoCancelar");
+  const botoConfirmar = document.getElementById("botoConfirmar");
+  const botoInici = document.getElementById("botoInici");
+  const selectIdioma = document.getElementById("selectIdioma");
+
   const tauler = document.getElementById("tauler");
   const numNivell = document.getElementById("numNivell");
   const numParelles = document.getElementById("numParelles");
@@ -17,25 +28,60 @@
   const botoTornarComencar = document.getElementById("botoTornarComencar");
 
   const SVG_NS = "http://www.w3.org/2000/svg";
-  const CLAU_IDIOMA = "camins.idioma";   // nombre con el que se guarda el idioma
 
   // ---------- Estado de la pantalla ----------
-  let idioma = "ca";          // siempre catalán al empezar (decisión A)
+  let idioma = "ca";          // siempre catalán la primera vez (decisión A)
   let numNivellActual = 0;    // índice en NIVELLS (0 = nivel 1)
-  let estat = null;           // estado de las reglas (ver logica.js)
+  let estat = null;           // estado de las reglas (null = aún no se ha jugado)
   let superat = false;        // true cuando el nivel actual está superado
   let punterActiu = null;     // identificador del dedo/ratón que dibuja
   let ultimaPosicio = null;   // última posición del puntero, en casillas (con decimales)
 
   // ============================================================
+  // GUARDADO EN EL NAVEGADOR (localStorage)
+  // Si el navegador no deja guardar, el juego funciona igual,
+  // simplemente no recuerda nada al cerrar.
+  // ============================================================
+
+  function guardar(clau, valor) {
+    try {
+      localStorage.setItem(clau, String(valor));
+    } catch (e) {
+      // Guardado no disponible: se ignora.
+    }
+  }
+
+  function llegir(clau) {
+    try {
+      return localStorage.getItem(clau);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /** Nivel guardado (índice). Si no hay o es incorrecto, devuelve 0. */
+  function nivellGuardat() {
+    const valor = parseInt(llegir(CONFIG.CLAU_NIVELL), 10);
+    if (isNaN(valor) || valor < 0 || valor >= NIVELLS.length) {
+      return 0;
+    }
+    return valor;
+  }
+
+  // ============================================================
   // IDIOMAS
   // ============================================================
 
-  /** Devuelve el texto de una clave en el idioma actual. */
-  function t(clau) {
-    const text = TEXTOS[idioma][clau];
-    // Si faltara una traducción, se muestra el catalán para no dejar huecos.
-    return text !== undefined ? text : TEXTOS.ca[clau];
+  /** Texto de una clave en el idioma actual. {n} se sustituye por n. */
+  function t(clau, n) {
+    let text = TEXTOS[idioma][clau];
+    if (text === undefined) {
+      text = TEXTOS.ca[clau];   // si faltara, catalán para no dejar huecos
+    }
+    if (n !== undefined) {
+      text = text.replace("{n}", n);
+    }
+    return text;
   }
 
   /** Escribe todos los textos de la página en el idioma actual. */
@@ -44,42 +90,63 @@
     document.querySelectorAll("[data-text]").forEach(function (el) {
       el.textContent = t(el.dataset.text);
     });
-    document.querySelectorAll(".boto-idioma").forEach(function (b) {
+    document.querySelectorAll("[data-aria]").forEach(function (el) {
+      el.setAttribute("aria-label", t(el.dataset.aria));
+      el.title = t(el.dataset.aria);
+    });
+    document.querySelectorAll(".opcio-idioma").forEach(function (b) {
       b.classList.toggle("actiu", b.dataset.idioma === idioma);
     });
+    selectIdioma.value = idioma;
+    actualitzarBotonsInici();
     actualitzarMissatge();
   }
 
-  /** Cambia de idioma y lo intenta recordar para la próxima vez. */
+  /** Cambia de idioma y lo recuerda para la próxima vez. */
   function canviarIdioma(nou) {
     if (!TEXTOS[nou]) {
       return;
     }
     idioma = nou;
-    try {
-      localStorage.setItem(CLAU_IDIOMA, nou);
-    } catch (e) {
-      // Algunos navegadores bloquean el guardado: el juego sigue igual.
-    }
+    guardar(CONFIG.CLAU_IDIOMA, nou);
     aplicarIdioma();
   }
 
-  /** Lee el idioma guardado; si no hay o falla, se queda en catalán. */
-  function llegirIdiomaGuardat() {
-    try {
-      const guardat = localStorage.getItem(CLAU_IDIOMA);
-      if (guardat && TEXTOS[guardat]) {
-        idioma = guardat;
-      }
-    } catch (e) {
-      idioma = "ca";
+  // ============================================================
+  // PRESENTACIÓN Y CAMBIO DE PANTALLA
+  // ============================================================
+
+  /**
+   * Textos de los botones de la presentación:
+   * - Sin progreso: "Jugar".
+   * - Con progreso (nivel 2 o más): "Continuar · Nivel N" y "Nueva partida".
+   */
+  function actualitzarBotonsInici() {
+    const nivell = estat ? numNivellActual : nivellGuardat();
+    if (nivell > 0) {
+      botoJugar.textContent = t("continuar", nivell + 1);
+      botoNovaPartida.hidden = false;
+    } else {
+      botoJugar.textContent = t("jugar");
+      botoNovaPartida.hidden = true;
     }
+  }
+
+  function mostrarInici() {
+    pantallaJoc.hidden = true;
+    pantallaInici.hidden = false;
+    actualitzarBotonsInici();
+  }
+
+  function mostrarJoc() {
+    pantallaInici.hidden = true;
+    pantallaJoc.hidden = false;
   }
 
   // ============================================================
   // DIBUJO DEL TABLERO (SVG)
-  // Coordenadas: cada casilla mide 1x1. La casilla [fila, col]
-  // ocupa de x=col a x=col+1 y de y=fila a y=fila+1.
+  // Cada casilla mide 1x1. La casilla [fila, col] ocupa de x=col a
+  // x=col+1 y de y=fila a y=fila+1.
   // Orden de dibujo: casillas → líneas → puntos.
   // Los puntos van al final para que SIEMPRE se vean (R10).
   // ============================================================
@@ -151,7 +218,7 @@
   }
 
   // ============================================================
-  // INDICADORES, MENSAJE Y BOTONES
+  // INDICADORES, MENSAJE Y BOTONES DEL JUEGO
   // ============================================================
 
   function actualitzarMissatge() {
@@ -175,19 +242,23 @@
       punterActiu = null;
       if (numNivellActual === NIVELLS.length - 1) {
         pantallaFinal.hidden = false;   // último nivel: pantalla final
+      } else {
+        // Progreso: el siguiente nivel queda desbloqueado y guardado.
+        guardar(CONFIG.CLAU_NIVELL, numNivellActual + 1);
       }
     }
     botoSeguent.disabled = !superat || numNivellActual === NIVELLS.length - 1;
     actualitzarMissatge();
   }
 
-  /** Carga un nivel desde cero. */
+  /** Carga un nivel desde cero y guarda en qué nivel está el jugador. */
   function carregarNivell(index) {
     numNivellActual = index;
     estat = Logica.crearEstat(NIVELLS[index]);
     superat = false;
     punterActiu = null;
     pantallaFinal.hidden = true;
+    guardar(CONFIG.CLAU_NIVELL, index);
     actualitzarTot();
   }
 
@@ -196,9 +267,9 @@
   // ============================================================
 
   /**
-   * Convierte la posición del puntero en coordenadas del tablero, medidas
-   * en casillas y con decimales. Ejemplo: {x: 2.5, y: 0.5} es el centro de
-   * la casilla fila 0, columna 2. Puede quedar fuera del tablero.
+   * Posición del puntero en coordenadas del tablero, medidas en casillas
+   * y con decimales. Ejemplo: {x: 2.5, y: 0.5} es el centro de la casilla
+   * fila 0, columna 2. Puede quedar fuera del tablero.
    */
   function posicioDesDe(event) {
     const rect = tauler.getBoundingClientRect();
@@ -313,6 +384,34 @@
   // BOTONES
   // ============================================================
 
+  // Jugar / Continuar: si ya hay una partida abierta en esta sesión,
+  // se vuelve a ella tal como estaba; si no, se carga el nivel guardado.
+  botoJugar.addEventListener("click", function () {
+    if (estat === null) {
+      carregarNivell(nivellGuardat());
+    }
+    mostrarJoc();
+  });
+
+  // Nueva partida: pide confirmación porque borra el progreso.
+  botoNovaPartida.addEventListener("click", function () {
+    capaConfirmar.hidden = false;
+  });
+  botoCancelar.addEventListener("click", function () {
+    capaConfirmar.hidden = true;
+  });
+  botoConfirmar.addEventListener("click", function () {
+    capaConfirmar.hidden = true;
+    carregarNivell(0);
+    mostrarJoc();
+  });
+
+  // Inicio (⌂): no se pierde nada. La partida sigue en memoria y el
+  // nivel alcanzado ya está guardado; por eso no hace falta preguntar.
+  botoInici.addEventListener("click", function () {
+    mostrarInici();
+  });
+
   botoReiniciar.addEventListener("click", function () {
     carregarNivell(numNivellActual);
   });
@@ -327,10 +426,13 @@
     carregarNivell(0);
   });
 
-  document.querySelectorAll(".boto-idioma").forEach(function (b) {
+  document.querySelectorAll(".opcio-idioma").forEach(function (b) {
     b.addEventListener("click", function () {
       canviarIdioma(b.dataset.idioma);
     });
+  });
+  selectIdioma.addEventListener("change", function () {
+    canviarIdioma(selectIdioma.value);
   });
 
   // ============================================================
@@ -353,7 +455,28 @@
     }
   });
 
-  llegirIdiomaGuardat();
-  carregarNivell(0);
+  // Cuadrícula de fondo de la ilustración de la presentación (5x5)
+  const graellaLogo = document.querySelector(".logo-graella");
+  for (let f = 0; f < 5; f++) {
+    for (let c = 0; c < 5; c++) {
+      graellaLogo.appendChild(crearSvg("rect", {
+        x: c + 0.06, y: f + 0.06, width: 0.88, height: 0.88, rx: 0.14,
+        fill: "#1f2b49", stroke: "#33426a", "stroke-width": 0.02
+      }));
+    }
+  }
+
+  // Versión visible (sale de config.js)
+  document.querySelectorAll(".versio").forEach(function (el) {
+    el.textContent = CONFIG.VERSIO;
+  });
+
+  // Idioma guardado; si no hay, catalán.
+  const idiomaGuardat = llegir(CONFIG.CLAU_IDIOMA);
+  if (idiomaGuardat && TEXTOS[idiomaGuardat]) {
+    idioma = idiomaGuardat;
+  }
+
   aplicarIdioma();
+  mostrarInici();
 })();

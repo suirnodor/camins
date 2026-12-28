@@ -1,14 +1,14 @@
 <!doctype html>
 <!--
-  CAMINS · Suirnodor Games · v0.1
-  Página principal del juego.
+  CAMINS · Suirnodor Games
+  Página principal del juego. Tiene dos pantallas:
+    1) #pantallaInici  → presentación (se ve al abrir)
+    2) #pantallaJoc    → el tablero
+  Solo una de las dos está visible a la vez (atributo hidden).
 
   IMPORTANTE:
-  - Aquí no hay textos visibles escritos a mano. Cada elemento con
-    el atributo data-text recibe su texto desde js/textos.js, según
-    el idioma elegido (catalán, castellano o inglés).
-  - Los scripts se cargan en orden y SIN módulos (sin import/export),
-    para que el juego funcione abriendo este archivo con doble clic.
+  - Los textos visibles salen de js/textos.js (atributo data-text).
+  - Scripts clásicos, sin módulos: funciona con doble clic.
 -->
 <html lang="ca">
 <head>
@@ -19,22 +19,74 @@
   <link rel="stylesheet" href="css/estils.css">
 </head>
 <body>
-  <main class="app">
 
-    <!-- Cabecera: título, subtítulo y selector de idioma -->
+  <!-- ======================= PRESENTACIÓN ======================= -->
+  <section id="pantallaInici" class="inici">
+    <div class="inici-contingut">
+
+      <!-- Ilustración animada: caminos que se dibujan solos -->
+      <svg class="logo" viewBox="0 0 5 5" aria-hidden="true">
+        <g class="logo-graella"></g>
+        <polyline class="logo-cami c1" pathLength="1" points="0.5,0.5 2.5,0.5 2.5,2.5" />
+        <polyline class="logo-cami c2" pathLength="1" points="4.5,0.5 4.5,4.5" />
+        <polyline class="logo-cami c3" pathLength="1" points="0.5,1.5 0.5,4.5 2.5,4.5" />
+        <polyline class="logo-cami c4" pathLength="1" points="1.5,1.5 1.5,3.5 3.5,3.5 3.5,1.5" />
+        <circle cx="0.5" cy="0.5" r="0.3" fill="#ff5c7a" /><circle cx="2.5" cy="2.5" r="0.3" fill="#ff5c7a" />
+        <circle cx="4.5" cy="0.5" r="0.3" fill="#42d6a4" /><circle cx="4.5" cy="4.5" r="0.3" fill="#42d6a4" />
+        <circle cx="0.5" cy="1.5" r="0.3" fill="#5aa2ff" /><circle cx="2.5" cy="4.5" r="0.3" fill="#5aa2ff" />
+        <circle cx="1.5" cy="1.5" r="0.3" fill="#ffd166" /><circle cx="3.5" cy="1.5" r="0.3" fill="#ffd166" />
+      </svg>
+
+      <h1 class="inici-titol">Camins</h1>
+      <p class="inici-subtitol" data-text="subtitol"></p>
+
+      <!-- Botones principales: se muestran unos u otros según haya progreso -->
+      <div class="inici-botons">
+        <button type="button" id="botoJugar" class="boto principal gran"></button>
+        <button type="button" id="botoNovaPartida" class="boto secundari" data-text="novaPartida" hidden></button>
+      </div>
+
+      <!-- Selector de idioma: globo + nombre de cada idioma en su lengua -->
+      <div class="selector-idioma" role="group" aria-label="Idioma / Language">
+        <svg class="icona-globus" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" />
+        </svg>
+        <button type="button" class="opcio-idioma" data-idioma="ca">Català</button>
+        <button type="button" class="opcio-idioma" data-idioma="es">Castellano</button>
+        <button type="button" class="opcio-idioma" data-idioma="en">English</button>
+      </div>
+    </div>
+
+    <!-- Créditos abajo: marca a la izquierda, versión a la derecha -->
+    <footer class="inici-peu">
+      <span>Suirnodor Games</span>
+      <span class="versio"></span>
+    </footer>
+  </section>
+
+  <!-- ========================== JUEGO ========================== -->
+  <main id="pantallaJoc" class="app" hidden>
+
+    <!-- Cabecera: botón inicio, título y selector de idioma compacto -->
     <header class="capcalera">
-      <div>
+      <button type="button" id="botoInici" class="boto-casa" data-aria="inici">⌂</button>
+      <div class="capcalera-titol">
         <h1 class="titol">Camins</h1>
         <p class="subtitol" data-text="subtitol"></p>
       </div>
-      <div class="idiomes" role="group" aria-label="Idioma">
-        <button type="button" class="boto-idioma" data-idioma="ca">CA</button>
-        <button type="button" class="boto-idioma" data-idioma="es">ES</button>
-        <button type="button" class="boto-idioma" data-idioma="en">EN</button>
-      </div>
+      <label class="selector-compacte">
+        <svg class="icona-globus" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" />
+        </svg>
+        <select id="selectIdioma" aria-label="Idioma / Language">
+          <option value="ca">Català</option>
+          <option value="es">Castellano</option>
+          <option value="en">English</option>
+        </select>
+      </label>
     </header>
 
-    <!-- Indicadores: nivel actual y parejas unidas -->
+    <!-- Indicadores -->
     <section class="indicadors">
       <div class="indicador">
         <span class="etiqueta" data-text="nivell"></span>
@@ -46,33 +98,44 @@
       </div>
     </section>
 
-    <!-- Tablero: todo se dibuja dentro de este SVG desde js/pantalla.js -->
+    <!-- Tablero (se dibuja desde js/pantalla.js) -->
     <section class="marc-tauler">
       <svg id="tauler" class="tauler" xmlns="http://www.w3.org/2000/svg"></svg>
     </section>
 
-    <!-- Mensaje de estado (instrucciones o nivel superado) -->
     <p id="missatge" class="missatge" aria-live="polite"></p>
 
-    <!-- Botones -->
     <div class="botons">
       <button type="button" id="botoReiniciar" class="boto" data-text="reiniciar"></button>
       <button type="button" id="botoSeguent" class="boto principal" data-text="seguent" disabled></button>
     </div>
 
-    <footer class="peu">SUIRNODOR GAMES</footer>
+    <footer class="peu">SUIRNODOR GAMES · <span class="versio"></span></footer>
   </main>
 
   <!-- Pantalla final: oculta hasta superar el último nivel -->
-  <div id="pantallaFinal" class="pantalla-final" hidden>
-    <div class="caixa-final">
+  <div id="pantallaFinal" class="capa" hidden>
+    <div class="caixa">
       <h2 data-text="jocCompletat"></h2>
       <p data-text="jocCompletatText"></p>
       <button type="button" id="botoTornarComencar" class="boto principal" data-text="tornarComencar"></button>
     </div>
   </div>
 
-  <!-- Orden de carga: textos → niveles → lógica → pantalla -->
+  <!-- Confirmación de "Nueva partida" (borra el progreso) -->
+  <div id="capaConfirmar" class="capa" hidden>
+    <div class="caixa">
+      <h2 data-text="confirmarTitol"></h2>
+      <p data-text="confirmarText"></p>
+      <div class="botons">
+        <button type="button" id="botoCancelar" class="boto" data-text="cancelar"></button>
+        <button type="button" id="botoConfirmar" class="boto principal" data-text="confirmar"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orden de carga: config → textos → niveles → lógica → pantalla -->
+  <script src="js/config.js"></script>
   <script src="js/textos.js"></script>
   <script src="js/nivells.js"></script>
   <script src="js/logica.js"></script>

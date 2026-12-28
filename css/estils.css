@@ -16,64 +16,205 @@
 
 * { box-sizing: border-box; }
 
+/* El atributo hidden debe ocultar SIEMPRE, aunque una clase diga display:flex */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   min-height: 100vh;
   background: radial-gradient(circle at 50% -10%, #29375c 0, var(--fons) 50%);
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  display: flex;
-  justify-content: center;
-  padding: 16px;
 }
 
-/* Columna central: ocupa todo el ancho en móvil y como máximo 520 px en PC */
-.app {
-  width: 100%;
-  max-width: 520px;
+/* ============================================================
+   PANTALLA DE PRESENTACIÓN
+   ============================================================ */
+.inici {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
+  padding: 20px;
+  /* Brillos de color suaves en el fondo */
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255, 92, 122, 0.18), transparent 40%),
+    radial-gradient(circle at 85% 30%, rgba(66, 214, 164, 0.15), transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(139, 124, 255, 0.22), transparent 50%);
+}
+.inici-contingut {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   gap: 14px;
 }
 
-/* ---------- Cabecera ---------- */
-.capcalera {
+/* Ilustración: mini tablero con caminos que se dibujan solos */
+.logo {
+  width: min(52vw, 210px);
+  height: auto;
+  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.45));
+}
+.logo-cami {
+  fill: none;
+  stroke-width: 0.34;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Truco de animación: la línea mide 1 (pathLength="1"); se oculta
+     desplazando el trazo y luego se "dibuja" volviendo a 0. */
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: dibuixa 0.9s ease-out forwards;
+}
+.c1 { stroke: #ff5c7a; animation-delay: 0.2s; }
+.c2 { stroke: #42d6a4; animation-delay: 0.6s; }
+.c3 { stroke: #5aa2ff; animation-delay: 1.0s; }
+.c4 { stroke: #ffd166; animation-delay: 1.4s; }
+@keyframes dibuixa { to { stroke-dashoffset: 0; } }
+
+/* Respeta a quien tiene desactivadas las animaciones en su sistema */
+@media (prefers-reduced-motion: reduce) {
+  .logo-cami { animation: none; stroke-dashoffset: 0; }
+}
+
+.inici-titol {
+  margin: 6px 0 0;
+  font-size: clamp(46px, 13vw, 72px);
+  font-weight: 800;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, #ff5c7a, #ffd166, #42d6a4, #5aa2ff, #8b7cff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.inici-subtitol {
+  margin: -6px 0 10px;
+  color: var(--text-suau);
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+.inici-botons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 300px);
+}
+.boto.gran {
+  padding: 16px;
+  font-size: 18px;
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(118, 103, 255, 0.4);
+}
+.boto.secundari {
+  background: transparent;
+  border: 1px solid var(--vora);
+  color: var(--text-suau);
+}
+
+/* Selector de idioma de la presentación */
+.selector-idioma {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 10px;
+}
+.icona-globus {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--text-suau);
+  stroke-width: 1.6;
+  flex-shrink: 0;
+}
+.opcio-idioma {
+  border: 0;
+  background: transparent;
+  color: var(--text-suau);
+  padding: 6px 9px;
+  border-radius: 999px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.opcio-idioma.actiu {
+  background: rgba(139, 124, 255, 0.25);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Créditos: marca a la izquierda, versión a la derecha */
+.inici-peu {
   display: flex;
   justify-content: space-between;
+  color: #71809f;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+/* ============================================================
+   PANTALLA DE JUEGO
+   ============================================================ */
+.app {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+
+.capcalera {
+  display: flex;
   align-items: center;
   gap: 10px;
 }
+.capcalera-titol { flex: 1; min-width: 0; }
 .titol {
   margin: 0;
-  font-size: 30px;
+  font-size: 26px;
   letter-spacing: 1px;
 }
 .subtitol {
   margin: 2px 0 0;
   color: var(--text-suau);
-  font-size: 14px;
+  font-size: 13px;
 }
-.idiomes {
-  display: flex;
-  gap: 4px;
-}
-.boto-idioma {
+.boto-casa {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
   border: 1px solid var(--vora);
-  background: transparent;
-  color: var(--text-suau);
-  border-radius: 8px;
-  padding: 6px 8px;
-  font-weight: 700;
+  border-radius: 12px;
+  background: var(--panell);
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1;
   cursor: pointer;
 }
-/* Idioma seleccionado */
-.boto-idioma.actiu {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
 
-/* ---------- Indicadores ---------- */
+/* Selector compacto de idioma durante el juego */
+.selector-compacte {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--vora);
+  border-radius: 10px;
+  padding: 4px 6px;
+  background: var(--panell);
+}
+.selector-compacte select {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+.selector-compacte option { color: #000; }
+
 .indicadors {
   display: flex;
   gap: 8px;
@@ -97,7 +238,6 @@ body {
   letter-spacing: 1px;
 }
 
-/* ---------- Tablero ---------- */
 .marc-tauler {
   background: #111a2d;
   border: 1px solid var(--vora);
@@ -114,7 +254,6 @@ body {
   cursor: pointer;
 }
 
-/* ---------- Mensaje ---------- */
 .missatge {
   min-height: 22px;
   margin: 0;
@@ -127,7 +266,6 @@ body {
   font-weight: 700;
 }
 
-/* ---------- Botones ---------- */
 .botons {
   display: flex;
   gap: 10px;
@@ -152,6 +290,7 @@ body {
   background: var(--desactivat);
   color: #7d869c;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .peu {
@@ -161,8 +300,10 @@ body {
   letter-spacing: 2px;
 }
 
-/* ---------- Pantalla final ---------- */
-.pantalla-final {
+/* ============================================================
+   CAPAS SUPERPUESTAS (pantalla final y confirmación)
+   ============================================================ */
+.capa {
   position: fixed;
   inset: 0;
   background: rgba(8, 12, 24, 0.85);
@@ -171,11 +312,7 @@ body {
   justify-content: center;
   padding: 20px;
 }
-/* El atributo hidden debe ocultarla aunque arriba ponga display:flex */
-.pantalla-final[hidden] {
-  display: none;
-}
-.caixa-final {
+.caixa {
   background: var(--panell);
   border: 1px solid var(--vora);
   border-radius: 20px;
@@ -184,11 +321,11 @@ body {
   width: 100%;
   text-align: center;
 }
-.caixa-final h2 {
+.caixa h2 {
   margin: 0 0 8px;
-  font-size: 26px;
+  font-size: 24px;
 }
-.caixa-final p {
+.caixa p {
   color: var(--text-suau);
   margin: 0 0 18px;
 }
