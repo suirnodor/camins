@@ -131,6 +131,54 @@ body {
   .logo-correcte { animation: none; opacity: 1; }
 }
 
+/* v0.6A · Victoria al final de la demostración (6.2 a 8.4 s).
+   No altera el juego, solo la ilustración de la portada. */
+.logo-escena { position: relative; width: min(52vw, 210px); }
+.logo-escena .logo { width: 100%; display: block; }
+.logo-victoria {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px;
+  border-radius: 14px; background: rgba(10, 20, 37, .68);
+  opacity: 0; transform: scale(.86); pointer-events: none;
+  animation: logo-victoria-entra 2.2s ease 6.2s both;
+}
+.logo-tick { color: #75edbb; font-size: clamp(40px, 11vw, 62px); font-weight: 800; line-height: 1; }
+.logo-victoria-text { color: white; font-size: clamp(12px, 3.5vw, 17px); font-weight: 800; }
+.logo-victoria-text { display: none; }
+html[lang="ca"] .logo-victoria-text.ca,
+html[lang="es"] .logo-victoria-text.es,
+html[lang="en"] .logo-victoria-text.en { display: block; }
+@keyframes logo-victoria-entra {
+  0% { opacity: 0; transform: scale(.86); }
+  18%, 75% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.05); }
+}
+.logo-particules { position: absolute; inset: 0; pointer-events: none; }
+.logo-particules i {
+  position: absolute; left: 50%; top: 50%; width: 7px; height: 7px;
+  border-radius: 2px; background: #ffd166; opacity: 0;
+  animation: logo-confeti 1.25s ease-out 6.4s both;
+}
+.logo-particules i:nth-child(2n) { background: #5aa2ff; }
+.logo-particules i:nth-child(3n) { background: #ff5c7a; }
+.logo-particules i:nth-child(4n) { background: #42d6a4; }
+.logo-particules i:nth-child(1) { --x: -85px; --y: -80px; }
+.logo-particules i:nth-child(2) { --x: 75px; --y: -95px; }
+.logo-particules i:nth-child(3) { --x: -95px; --y: 20px; }
+.logo-particules i:nth-child(4) { --x: 100px; --y: 35px; }
+.logo-particules i:nth-child(5) { --x: -40px; --y: 95px; }
+.logo-particules i:nth-child(6) { --x: 45px; --y: 100px; }
+.logo-particules i:nth-child(7) { --x: -100px; --y: -30px; }
+.logo-particules i:nth-child(8) { --x: 95px; --y: -40px; }
+@keyframes logo-confeti {
+  0% { opacity: 0; transform: translate(0,0) rotate(0); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x),var(--y)) rotate(250deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-victoria, .logo-particules i { animation: none; opacity: 0; }
+}
+
 .inici-titol {
   margin: 6px 0 0;
   font-size: clamp(46px, 13vw, 72px);

@@ -30,6 +30,7 @@
            3) El verde se borra y se redibuja por el camino largo.
            4) Tablero lleno: el marco se ilumina en verde (correcto).
            Coordenadas: x = columna + 0.5, y = fila + 0.5. -->
+      <div class="logo-escena">
       <svg class="logo" viewBox="0 0 5 5" aria-hidden="true">
         <g class="logo-graella"></g>
         <!-- Casillas vacías del paso 2 (fila 2 y 3, columna 1) -->
@@ -47,6 +48,17 @@
         <!-- Marco verde final: tablero lleno = nivel superado -->
         <rect class="logo-correcte" x="0.03" y="0.03" width="4.94" height="4.94" rx="0.3" />
       </svg>
+      <!-- v0.6A: celebración informativa, solo en la presentación. -->
+      <div class="logo-victoria" aria-hidden="true">
+        <span class="logo-tick">✓</span>
+        <span class="logo-victoria-text ca">Nivell superat!</span>
+        <span class="logo-victoria-text es">¡Nivel superado!</span>
+        <span class="logo-victoria-text en">Level completed!</span>
+      </div>
+      <div class="logo-particules" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      </div>
 
       <h1 class="inici-titol">Camins</h1>
       <p class="inici-subtitol" data-text="subtitol"></p>
