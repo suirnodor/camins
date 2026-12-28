@@ -1,0 +1,81 @@
+<!doctype html>
+<!--
+  CAMINS · Suirnodor Games · v0.1
+  Página principal del juego.
+
+  IMPORTANTE:
+  - Aquí no hay textos visibles escritos a mano. Cada elemento con
+    el atributo data-text recibe su texto desde js/textos.js, según
+    el idioma elegido (catalán, castellano o inglés).
+  - Los scripts se cargan en orden y SIN módulos (sin import/export),
+    para que el juego funcione abriendo este archivo con doble clic.
+-->
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <title>Camins</title>
+  <link rel="stylesheet" href="css/estils.css">
+</head>
+<body>
+  <main class="app">
+
+    <!-- Cabecera: título, subtítulo y selector de idioma -->
+    <header class="capcalera">
+      <div>
+        <h1 class="titol">Camins</h1>
+        <p class="subtitol" data-text="subtitol"></p>
+      </div>
+      <div class="idiomes" role="group" aria-label="Idioma">
+        <button type="button" class="boto-idioma" data-idioma="ca">CA</button>
+        <button type="button" class="boto-idioma" data-idioma="es">ES</button>
+        <button type="button" class="boto-idioma" data-idioma="en">EN</button>
+      </div>
+    </header>
+
+    <!-- Indicadores: nivel actual y parejas unidas -->
+    <section class="indicadors">
+      <div class="indicador">
+        <span class="etiqueta" data-text="nivell"></span>
+        <strong id="numNivell">1</strong>
+      </div>
+      <div class="indicador">
+        <span class="etiqueta" data-text="parelles"></span>
+        <strong id="numParelles">0/0</strong>
+      </div>
+    </section>
+
+    <!-- Tablero: todo se dibuja dentro de este SVG desde js/pantalla.js -->
+    <section class="marc-tauler">
+      <svg id="tauler" class="tauler" xmlns="http://www.w3.org/2000/svg"></svg>
+    </section>
+
+    <!-- Mensaje de estado (instrucciones o nivel superado) -->
+    <p id="missatge" class="missatge" aria-live="polite"></p>
+
+    <!-- Botones -->
+    <div class="botons">
+      <button type="button" id="botoReiniciar" class="boto" data-text="reiniciar"></button>
+      <button type="button" id="botoSeguent" class="boto principal" data-text="seguent" disabled></button>
+    </div>
+
+    <footer class="peu">SUIRNODOR GAMES</footer>
+  </main>
+
+  <!-- Pantalla final: oculta hasta superar el último nivel -->
+  <div id="pantallaFinal" class="pantalla-final" hidden>
+    <div class="caixa-final">
+      <h2 data-text="jocCompletat"></h2>
+      <p data-text="jocCompletatText"></p>
+      <button type="button" id="botoTornarComencar" class="boto principal" data-text="tornarComencar"></button>
+    </div>
+  </div>
+
+  <!-- Orden de carga: textos → niveles → lógica → pantalla -->
+  <script src="js/textos.js"></script>
+  <script src="js/nivells.js"></script>
+  <script src="js/logica.js"></script>
+  <script src="js/pantalla.js"></script>
+</body>
+</html>

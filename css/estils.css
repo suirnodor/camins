@@ -1,0 +1,194 @@
+/* ============================================================
+   CAMINS · estils.css
+   Aspecto visual del juego. No contiene lógica.
+   ============================================================ */
+
+/* Colores generales en variables para poder cambiarlos en un solo sitio */
+:root {
+  --fons: #10172a;
+  --panell: #1a2440;
+  --vora: #33426a;
+  --text: #f4f7ff;
+  --text-suau: #a9b5cf;
+  --accent: #8b7cff;
+  --desactivat: #3a4258;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% -10%, #29375c 0, var(--fons) 50%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+
+/* Columna central: ocupa todo el ancho en móvil y como máximo 520 px en PC */
+.app {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---------- Cabecera ---------- */
+.capcalera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.titol {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: 1px;
+}
+.subtitol {
+  margin: 2px 0 0;
+  color: var(--text-suau);
+  font-size: 14px;
+}
+.idiomes {
+  display: flex;
+  gap: 4px;
+}
+.boto-idioma {
+  border: 1px solid var(--vora);
+  background: transparent;
+  color: var(--text-suau);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* Idioma seleccionado */
+.boto-idioma.actiu {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ---------- Indicadores ---------- */
+.indicadors {
+  display: flex;
+  gap: 8px;
+}
+.indicador {
+  flex: 1;
+  background: var(--panell);
+  border: 1px solid var(--vora);
+  border-radius: 12px;
+  padding: 8px;
+  text-align: center;
+}
+.indicador strong {
+  display: block;
+  font-size: 20px;
+}
+.etiqueta {
+  font-size: 11px;
+  color: var(--text-suau);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ---------- Tablero ---------- */
+.marc-tauler {
+  background: #111a2d;
+  border: 1px solid var(--vora);
+  border-radius: 18px;
+  padding: 10px;
+}
+.tauler {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;      /* siempre cuadrado */
+  touch-action: none;       /* el dedo no desplaza ni hace zoom sobre el tablero */
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+/* ---------- Mensaje ---------- */
+.missatge {
+  min-height: 22px;
+  margin: 0;
+  text-align: center;
+  color: var(--text-suau);
+  font-size: 14px;
+}
+.missatge.exit {
+  color: #75edbb;
+  font-weight: 700;
+}
+
+/* ---------- Botones ---------- */
+.botons {
+  display: flex;
+  gap: 10px;
+}
+.boto {
+  flex: 1;
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 14px;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+  background: #344365;
+  cursor: pointer;
+}
+.boto.principal {
+  background: linear-gradient(135deg, #7667ff, #9a68ed);
+}
+/* Botón desactivado: gris y sin cursor de mano (prueba P19) */
+.boto:disabled,
+.boto.principal:disabled {
+  background: var(--desactivat);
+  color: #7d869c;
+  cursor: not-allowed;
+}
+
+.peu {
+  text-align: center;
+  color: #71809f;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+/* ---------- Pantalla final ---------- */
+.pantalla-final {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 24, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+/* El atributo hidden debe ocultarla aunque arriba ponga display:flex */
+.pantalla-final[hidden] {
+  display: none;
+}
+.caixa-final {
+  background: var(--panell);
+  border: 1px solid var(--vora);
+  border-radius: 20px;
+  padding: 26px;
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+}
+.caixa-final h2 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+.caixa-final p {
+  color: var(--text-suau);
+  margin: 0 0 18px;
+}

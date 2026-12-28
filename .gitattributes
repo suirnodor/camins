@@ -1,0 +1,16 @@
+# ------------------------------------------------------------
+# .gitattributes · Camins
+# Qué hace: indica a Git cómo tratar los finales de línea.
+# Por qué: evita el aviso "LF will be replaced by CRLF".
+# Todos los archivos de texto se guardan y se dejan con LF,
+# el formato estándar de la web. Los navegadores lo entienden
+# igual en Windows, Android y cualquier otro sistema.
+# ------------------------------------------------------------
+* text=auto eol=lf
+
+# Archivos binarios (imágenes, sonidos): Git no debe tocarlos.
+*.png binary
+*.jpg binary
+*.ico binary
+*.mp3 binary
+*.ogg binary
