@@ -40,6 +40,10 @@
       <h1 class="inici-titol">Camins</h1>
       <p class="inici-subtitol" data-text="subtitol"></p>
 
+      <!-- v0.3: aviso de juego completado (solo visible tras superar el último nivel).
+           Reutiliza el estilo verde ya existente .missatge.exit (sin tocar el CSS). -->
+      <p id="textCompletat" class="missatge exit" hidden>✓ <span data-text="jocCompletat"></span></p>
+
       <!-- Botones principales: se muestran unos u otros según haya progreso -->
       <div class="inici-botons">
         <button type="button" id="botoJugar" class="boto principal gran"></button>

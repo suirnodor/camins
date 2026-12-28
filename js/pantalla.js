@@ -3,6 +3,14 @@
    Dibuja el tablero, gestiona el ratón y el dedo, las pantallas
    (presentación y juego), los botones, los idiomas y el progreso.
    Las reglas NO están aquí: se piden a Logica (logica.js).
+
+   v0.3 · Corrección del progreso guardado:
+   - El progreso se guarda en el MOMENTO DE GANAR un nivel, no al
+     pulsar un botón después (fallo de la prueba A).
+   - Al ganar el último nivel se guarda "juego completado"
+     (fallo de la prueba B).
+   - Cargar o reiniciar un nivel ya NO modifica el progreso guardado:
+     solo se puede bajar con "Nueva partida" / "Volver a empezar".
    ============================================================ */
 
 (function () {
@@ -12,12 +20,12 @@
   const pantallaJoc = document.getElementById("pantallaJoc");
   const botoJugar = document.getElementById("botoJugar");
   const botoNovaPartida = document.getElementById("botoNovaPartida");
+  const textCompletat = document.getElementById("textCompletat");   // v0.3
   const capaConfirmar = document.getElementById("capaConfirmar");
   const botoCancelar = document.getElementById("botoCancelar");
   const botoConfirmar = document.getElementById("botoConfirmar");
   const botoInici = document.getElementById("botoInici");
   const selectIdioma = document.getElementById("selectIdioma");
-
   const tauler = document.getElementById("tauler");
   const numNivell = document.getElementById("numNivell");
   const numParelles = document.getElementById("numParelles");
@@ -59,13 +67,47 @@
     }
   }
 
-  /** Nivel guardado (índice). Si no hay o es incorrecto, devuelve 0. */
+  /** v0.3: borra una clave guardada (se usa al empezar una nueva partida). */
+  function esborrar(clau) {
+    try {
+      localStorage.removeItem(clau);
+    } catch (e) {
+      // Guardado no disponible: se ignora.
+    }
+  }
+
+  /** Nivel más alto desbloqueado (índice). Si no hay o es incorrecto, devuelve 0. */
   function nivellGuardat() {
     const valor = parseInt(llegir(CONFIG.CLAU_NIVELL), 10);
     if (isNaN(valor) || valor < 0 || valor >= NIVELLS.length) {
       return 0;
     }
     return valor;
+  }
+
+  /** v0.3: ¿se ha superado ya el último nivel? */
+  function jocCompletat() {
+    return llegir(CONFIG.CLAU_COMPLETAT) === "1";
+  }
+
+  /**
+   * v0.3: se llama en el instante en que se gana un nivel.
+   * - Último nivel: marca el juego como completado.
+   * - Otro nivel: desbloquea el siguiente, pero SOLO si es más alto que
+   *   lo ya guardado (repetir un nivel antiguo nunca hace perder progreso).
+   */
+  function guardarVictoria(index) {
+    if (index === NIVELLS.length - 1) {
+      guardar(CONFIG.CLAU_COMPLETAT, "1");
+    } else if (index + 1 > nivellGuardat()) {
+      guardar(CONFIG.CLAU_NIVELL, index + 1);
+    }
+  }
+
+  /** v0.3: borra todo el progreso (Nueva partida / Volver a empezar). */
+  function reiniciarProgres() {
+    esborrar(CONFIG.CLAU_COMPLETAT);
+    guardar(CONFIG.CLAU_NIVELL, 0);
   }
 
   // ============================================================
@@ -117,12 +159,30 @@
   // ============================================================
 
   /**
-   * Textos de los botones de la presentación:
-   * - Sin progreso: "Jugar".
+   * v0.3: ¿hay en memoria una partida a medias del nivel desbloqueado?
+   * Solo entonces "Continuar" vuelve a ella con las líneas como estaban.
+   * Si el nivel en memoria ya está superado, NO se vuelve a él: se va al
+   * siguiente (corrección de la prueba A).
+   */
+  function hiHaPartidaAMitges() {
+    return estat !== null && !superat && numNivellActual === nivellGuardat();
+  }
+
+  /**
+   * Botones de la presentación (v0.3):
+   * - Juego completado: aviso "✓ Juego completado" + botón "Volver a empezar".
    * - Con progreso (nivel 2 o más): "Continuar · Nivel N" y "Nueva partida".
+   * - Sin progreso: "Jugar".
    */
   function actualitzarBotonsInici() {
-    const nivell = estat ? numNivellActual : nivellGuardat();
+    if (jocCompletat()) {
+      textCompletat.hidden = false;
+      botoJugar.textContent = t("tornarComencar");
+      botoNovaPartida.hidden = true;   // "Volver a empezar" ya hace lo mismo
+      return;
+    }
+    textCompletat.hidden = true;
+    const nivell = nivellGuardat();
     if (nivell > 0) {
       botoJugar.textContent = t("continuar", nivell + 1);
       botoNovaPartida.hidden = false;
@@ -134,6 +194,7 @@
 
   function mostrarInici() {
     pantallaJoc.hidden = true;
+    pantallaFinal.hidden = true;   // v0.3: por si estaba abierta
     pantallaInici.hidden = false;
     actualitzarBotonsInici();
   }
@@ -240,26 +301,36 @@
       // Se termina el trazo en curso para que no se pueda seguir dibujando.
       Logica.acabar(estat);
       punterActiu = null;
+      // v0.3: el progreso se guarda AQUÍ, en el instante de ganar.
+      guardarVictoria(numNivellActual);
       if (numNivellActual === NIVELLS.length - 1) {
         pantallaFinal.hidden = false;   // último nivel: pantalla final
-      } else {
-        // Progreso: el siguiente nivel queda desbloqueado y guardado.
-        guardar(CONFIG.CLAU_NIVELL, numNivellActual + 1);
       }
     }
+
     botoSeguent.disabled = !superat || numNivellActual === NIVELLS.length - 1;
     actualitzarMissatge();
   }
 
-  /** Carga un nivel desde cero y guarda en qué nivel está el jugador. */
+  /**
+   * Carga un nivel desde cero.
+   * v0.3: ya NO guarda nada. Antes guardaba el índice cargado, y eso
+   * podía BAJAR el progreso (por ejemplo, al reiniciar un nivel ya superado).
+   */
   function carregarNivell(index) {
     numNivellActual = index;
     estat = Logica.crearEstat(NIVELLS[index]);
     superat = false;
     punterActiu = null;
     pantallaFinal.hidden = true;
-    guardar(CONFIG.CLAU_NIVELL, index);
     actualitzarTot();
+  }
+
+  /** v0.3: borra el progreso y empieza en el nivel 1. */
+  function novaPartida() {
+    reiniciarProgres();
+    carregarNivell(0);
+    mostrarJoc();
   }
 
   // ============================================================
@@ -319,8 +390,10 @@
    * El navegador no avisa de cada píxel: si el dedo va rápido, entre dos
    * avisos puede saltar varias casillas. Para no perderlas, se recorre el
    * segmento entre la posición anterior y la actual en pasos de 1/4 de
-   * casilla, y se procesa cada casilla por la que pasa de verdad el dedo.
-   * Así el camino sigue la trayectoria real y no "inventa" otra ruta.
+   * casilla, y se procesa cada casilla por la que pasa el dedo.
+   * Nota: si entre dos muestras se cruza una esquina en diagonal,
+   * Logica.avancarFins() completa el paso intermedio con su propio criterio
+   * (efecto escalera), que puede no coincidir con el recorrido exacto del dedo.
    */
   const PAS_MOSTREIG = 0.25;   // en casillas
 
@@ -377,6 +450,7 @@
     ultimaPosicio = null;
     actualitzarTot();
   }
+
   tauler.addEventListener("pointerup", acabarTrac);
   tauler.addEventListener("pointercancel", acabarTrac);
 
@@ -384,10 +458,17 @@
   // BOTONES
   // ============================================================
 
-  // Jugar / Continuar: si ya hay una partida abierta en esta sesión,
-  // se vuelve a ella tal como estaba; si no, se carga el nivel guardado.
+  // Jugar / Continuar / Volver a empezar (v0.3):
+  // - Juego completado: empieza una partida nueva desde el nivel 1.
+  // - Partida a medias en memoria del nivel desbloqueado: vuelve a ella
+  //   con las líneas tal como estaban.
+  // - En cualquier otro caso: carga el nivel desbloqueado desde cero.
   botoJugar.addEventListener("click", function () {
-    if (estat === null) {
+    if (jocCompletat()) {
+      novaPartida();
+      return;
+    }
+    if (!hiHaPartidaAMitges()) {
       carregarNivell(nivellGuardat());
     }
     mostrarJoc();
@@ -397,17 +478,18 @@
   botoNovaPartida.addEventListener("click", function () {
     capaConfirmar.hidden = false;
   });
+
   botoCancelar.addEventListener("click", function () {
     capaConfirmar.hidden = true;
   });
+
   botoConfirmar.addEventListener("click", function () {
     capaConfirmar.hidden = true;
-    carregarNivell(0);
-    mostrarJoc();
+    novaPartida();
   });
 
   // Inicio (⌂): no se pierde nada. La partida sigue en memoria y el
-  // nivel alcanzado ya está guardado; por eso no hace falta preguntar.
+  // progreso ya se guardó al ganar; por eso no hace falta preguntar.
   botoInici.addEventListener("click", function () {
     mostrarInici();
   });
@@ -422,8 +504,9 @@
     }
   });
 
+  // Pantalla final → "Volver a empezar": borra el progreso y vuelve al nivel 1.
   botoTornarComencar.addEventListener("click", function () {
-    carregarNivell(0);
+    novaPartida();
   });
 
   document.querySelectorAll(".opcio-idioma").forEach(function (b) {
@@ -431,6 +514,7 @@
       canviarIdioma(b.dataset.idioma);
     });
   });
+
   selectIdioma.addEventListener("change", function () {
     canviarIdioma(selectIdioma.value);
   });
@@ -476,7 +560,7 @@
   if (idiomaGuardat && TEXTOS[idiomaGuardat]) {
     idioma = idiomaGuardat;
   }
-
   aplicarIdioma();
   mostrarInici();
+
 })();
