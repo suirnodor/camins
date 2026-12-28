@@ -4,7 +4,7 @@
    cambia VERSIO aquí y se actualizará en todas las pantallas.
    ============================================================ */
 const CONFIG = {
-  VERSIO: "v0.3",
+  VERSIO: "v0.4",
   // Nombres con los que se guardan datos en el navegador (localStorage)
   CLAU_IDIOMA: "camins.idioma",
   CLAU_NIVELL: "camins.nivell",       // nivel más alto desbloqueado (índice: 0 = nivel 1)
