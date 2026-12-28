@@ -1,5 +1,5 @@
 /* ============================================================
-   CAMINS · eines/generar_nivells.js        (herramienta, v0.4)
+   CAMINS · eines/generar_nivells.js        (herramienta)
 
    QUÉ ES
    Programa que FABRICA el archivo js/nivells.js con 100 niveles.
@@ -9,7 +9,7 @@
      cd /d D:\Pere\Juego\Camins
      node eines\generar_nivells.js
 
-   CÓMO FABRICA UN NIVEL (opción 2: la solución llena el tablero)
+   CÓMO FABRICA UN NIVEL (la solución llena el tablero)
    1) Empieza con cada casilla como un "camino" de 1 casilla.
    2) Une al azar dos caminos cuyos extremos sean vecinos
       (horizontal o vertical). Cada unión deja un camino más largo.
@@ -18,17 +18,20 @@
    4) Los extremos de cada camino son los dos puntos de color.
       El camino completo se guarda como "solucio" (no se enseña).
    5) Se comprueba con Logica.verificarSolucio() (la misma función
-      del juego) y además se JUEGA la solución con las reglas reales.
+      del juego) y además se JUEGA la solución con las reglas reales
+      (desde v0.5 eso incluye que el tablero quede lleno).
       Si algo falla, el programa se detiene y NO escribe el archivo.
 
    AZAR REPETIBLE
    Usa un generador de azar con "semilla" (SEMILLA_BASE). Con la misma
-   semilla siempre salen los mismos 100 niveles. Si cambias la
-   semilla, salen 100 niveles distintos.
+   semilla siempre salen los mismos 100 niveles.
 
    LIMITACIÓN CONOCIDA
-   No se comprueba que la solución sea ÚNICA. El jugador puede
-   encontrar otra forma válida de unir las parejas (y gana igual).
+   No se comprueba que la solución sea ÚNICA.
+
+   HISTORIAL
+   v0.4: primera versión.
+   v0.5: curva de dificultad adelantada (tabla TRAMS).
    ============================================================ */
 
 const fs = require("fs");
@@ -41,26 +44,23 @@ const TOTAL_NIVELLS = 100;
 const LLARGADA_MINIMA = 3;   // un camino de 2 casillas sería demasiado trivial
 // Distancia mínima entre los dos puntos de una pareja (pasos horizontales +
 // verticales). Con 1, los puntos estarían pegados y la pareja se uniría en
-// un solo paso, aunque la solución "oficial" dé un rodeo largo.
+// un solo paso.
 const DISTANCIA_MINIMA = 3;
 
 /*
- * Curva de dificultad (tabla acordada).
+ * Curva de dificultad (v0.5: adelantada respecto a v0.4).
  * desde/fins: números de nivel (empezando en 1).
  * parellesMin/Max: dentro de cada tramo, las parejas suben poco a poco.
- * Nota: en un mismo tablero, MENOS parejas = caminos más largos y
- * enrevesados; por eso el salto de dificultad lo da sobre todo el tamaño.
  */
 const TRAMS = [
-  { desde: 1,  fins: 15,  mida: 5, parellesMin: 3, parellesMax: 4 },
-  { desde: 16, fins: 35,  mida: 6, parellesMin: 4, parellesMax: 6 },
-  { desde: 36, fins: 60,  mida: 7, parellesMin: 5, parellesMax: 7 },
-  { desde: 61, fins: 85,  mida: 8, parellesMin: 6, parellesMax: 8 },
-  { desde: 86, fins: 100, mida: 9, parellesMin: 7, parellesMax: 9 }
+  { desde: 1,  fins: 5,   mida: 5, parellesMin: 3, parellesMax: 4 },
+  { desde: 6,  fins: 25,  mida: 6, parellesMin: 4, parellesMax: 6 },
+  { desde: 26, fins: 50,  mida: 7, parellesMin: 5, parellesMax: 7 },
+  { desde: 51, fins: 80,  mida: 8, parellesMin: 6, parellesMax: 8 },
+  { desde: 81, fins: 100, mida: 9, parellesMin: 7, parellesMax: 9 }
 ];
 
-// Colores: los 6 actuales + 3 nuevos para llegar a 9 parejas.
-// Elegidos para distinguirse bien sobre el fondo oscuro.
+// Colores: los 6 originales + 3 nuevos para llegar a 9 parejas.
 const COLORS = {
   vermell: "#ff5c7a", verd: "#42d6a4", blau: "#5aa2ff",
   groc: "#ffd166", taronja: "#ff9f43", lila: "#bd8cff",
@@ -106,7 +106,6 @@ function intentarRepartir(mida, parelles, atzar) {
 
   // Pasos 2-3: unir caminos por extremos vecinos hasta llegar a "parelles".
   while (camins.length > parelles) {
-    // Lista de todas las uniones posibles ahora mismo.
     const opcions = [];
     for (let i = 0; i < camins.length; i++) {
       for (let j = i + 1; j < camins.length; j++) {
@@ -125,8 +124,7 @@ function intentarRepartir(mida, parelles, atzar) {
     if (opcions.length === 0) {
       return null;   // atascado: ningún par de extremos es vecino
     }
-    // Se prefieren uniones de caminos cortos: así no sale un camino
-    // gigante y muchos de 1 casilla (reparto más equilibrado).
+    // Se prefieren uniones de caminos cortos (reparto más equilibrado).
     opcions.sort(function (x, y) {
       return (camins[x.i].length + camins[x.j].length) - (camins[y.i].length + camins[y.j].length);
     });
@@ -136,15 +134,14 @@ function intentarRepartir(mida, parelles, atzar) {
     // Orienta los dos caminos para que el extremo unido quede en medio.
     let A = camins[o.i].slice();
     let B = camins[o.j].slice();
-    if (o.ea === 0) A.reverse();   // el extremo a unir pasa al final de A
-    if (o.eb === 1) B.reverse();   // el extremo a unir pasa al principio de B
+    if (o.ea === 0) A.reverse();
+    if (o.eb === 1) B.reverse();
     const unit = A.concat(B);
     camins = camins.filter(function (_, k) { return k !== o.i && k !== o.j; });
     camins.push(unit);
   }
 
-  // Ningún camino puede ser demasiado corto, y sus dos puntos no pueden
-  // estar demasiado cerca (pareja trivial).
+  // Ningún camino demasiado corto ni con los puntos demasiado cerca.
   for (const cami of camins) {
     const a = cami[0], b = cami[cami.length - 1];
     const distancia = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
@@ -171,7 +168,6 @@ function jugarSolucio(nivell) {
 /** Fabrica el nivel número "numero" (1..100). */
 function generarNivell(numero) {
   const tram = TRAMS.find(function (t) { return numero >= t.desde && numero <= t.fins; });
-  // Dentro del tramo, las parejas van de parellesMin a parellesMax.
   const progres = (numero - tram.desde) / Math.max(1, tram.fins - tram.desde);
   const parelles = Math.round(tram.parellesMin + progres * (tram.parellesMax - tram.parellesMin));
   const atzar = crearAtzar(SEMILLA_BASE + numero * 7919);
@@ -236,7 +232,6 @@ sortida += "\n];\n";
 
 fs.writeFileSync(path.join(__dirname, "..", "js", "nivells.js"), sortida, "utf8");
 
-// Resumen en pantalla.
 console.log("Generados " + nivells.length + " niveles, todos verificados.");
 TRAMS.forEach(function (t) {
   const tros = nivells.slice(t.desde - 1, t.fins);

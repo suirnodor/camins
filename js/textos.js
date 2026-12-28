@@ -19,7 +19,7 @@ const TEXTOS = {
     parelles: "Parelles",
     reiniciar: "↻ Reinicia",
     seguent: "Següent nivell →",
-    instruccions: "Arrossega des d'un punt fins a la seva parella.",
+    instruccions: "Uneix cada parella i omple tot el tauler.",
     nivellSuperat: "Molt bé! Has unit totes les parelles.",
     jocCompletat: "Joc completat!",
     jocCompletatText: "Has superat tots els nivells.",
@@ -31,7 +31,9 @@ const TEXTOS = {
     confirmarText: "Tornaràs al nivell 1 i es perdrà el progrés guardat.",
     cancelar: "Cancel·la",
     confirmar: "Sí, comença",
-    inici: "Inici"
+    inici: "Inici",
+    ple: "Ple",                                                   // v0.5
+    omplirTauler: "Totes unides! Ara omple totes les caselles."   // v0.5
   },
   es: {
     subtitol: "Une los colores",
@@ -39,7 +41,7 @@ const TEXTOS = {
     parelles: "Parejas",
     reiniciar: "↻ Reiniciar",
     seguent: "Siguiente nivel →",
-    instruccions: "Arrastra desde un punto hasta su pareja.",
+    instruccions: "Une cada pareja y llena todo el tablero.",
     nivellSuperat: "¡Muy bien! Has unido todas las parejas.",
     jocCompletat: "¡Juego completado!",
     jocCompletatText: "Has superado todos los niveles.",
@@ -51,7 +53,9 @@ const TEXTOS = {
     confirmarText: "Volverás al nivel 1 y se perderá el progreso guardado.",
     cancelar: "Cancelar",
     confirmar: "Sí, empezar",
-    inici: "Inicio"
+    inici: "Inicio",
+    ple: "Lleno",                                                     // v0.5
+    omplirTauler: "¡Todas unidas! Ahora llena todas las casillas."    // v0.5
   },
   en: {
     subtitol: "Connect the colors",
@@ -59,7 +63,7 @@ const TEXTOS = {
     parelles: "Pairs",
     reiniciar: "↻ Restart",
     seguent: "Next level →",
-    instruccions: "Drag from a dot to its matching pair.",
+    instruccions: "Connect every pair and fill the whole board.",
     nivellSuperat: "Well done! All pairs are connected.",
     jocCompletat: "Game completed!",
     jocCompletatText: "You have cleared every level.",
@@ -71,7 +75,9 @@ const TEXTOS = {
     confirmarText: "You will go back to level 1 and lose your saved progress.",
     cancelar: "Cancel",
     confirmar: "Yes, start",
-    inici: "Home"
+    inici: "Home",
+    ple: "Filled",                                               // v0.5
+    omplirTauler: "All pairs connected! Now fill every cell."    // v0.5
   }
 };
 

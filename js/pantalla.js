@@ -11,6 +11,10 @@
      (fallo de la prueba B).
    - Cargar o reiniciar un nivel ya NO modifica el progreso guardado:
      solo se puede bajar con "Nueva partida" / "Volver a empezar".
+
+   v0.5 · Hay que llenar el tablero para ganar:
+   - Indicador nuevo "Ple / Lleno" con el % de casillas ocupadas.
+   - Mensaje de aviso si todas las parejas están unidas pero quedan huecos.
    ============================================================ */
 
 (function () {
@@ -29,6 +33,7 @@
   const tauler = document.getElementById("tauler");
   const numNivell = document.getElementById("numNivell");
   const numParelles = document.getElementById("numParelles");
+  const numPle = document.getElementById("numPle");                 // v0.5
   const missatge = document.getElementById("missatge");
   const botoReiniciar = document.getElementById("botoReiniciar");
   const botoSeguent = document.getElementById("botoSeguent");
@@ -286,7 +291,14 @@
     if (!estat) {
       return;
     }
-    missatge.textContent = superat ? t("nivellSuperat") : t("instruccions");
+    // v0.5: tres situaciones posibles
+    if (superat) {
+      missatge.textContent = t("nivellSuperat");
+    } else if (Logica.parellesUnides(estat) === estat.nivell.parelles.length) {
+      missatge.textContent = t("omplirTauler");   // unidas, pero con huecos
+    } else {
+      missatge.textContent = t("instruccions");
+    }
     missatge.classList.toggle("exit", superat);
   }
 
@@ -295,6 +307,9 @@
     dibuixar();
     numNivell.textContent = String(numNivellActual + 1);
     numParelles.textContent = Logica.parellesUnides(estat) + "/" + estat.nivell.parelles.length;
+    // v0.5: % del tablero ocupado. Math.floor para que no marque 100% sin estar lleno.
+    const totalCaselles = estat.nivell.mida * estat.nivell.mida;
+    numPle.textContent = Math.floor(Logica.casellesOcupades(estat) * 100 / totalCaselles) + "%";
 
     if (!superat && Logica.nivellSuperat(estat)) {
       superat = true;

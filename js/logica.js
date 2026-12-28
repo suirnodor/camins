@@ -8,6 +8,7 @@
    separado de la pantalla.
 
    Las referencias R1…R12 corresponden a la especificación v0.1.
+   v0.5: R1 cambia → para ganar hay que unir las parejas Y llenar el tablero.
 
    Representación:
    - Una casilla es [fila, columna].
@@ -95,9 +96,28 @@ const Logica = (function () {
     return total;
   }
 
-  /** R1 + R11: nivel superado si todas las parejas están unidas. */
+  /** v0.5: número de casillas ocupadas por algún camino. */
+  function casellesOcupades(estat) {
+    let total = 0;
+    estat.camins.forEach(function (cami) {
+      total += cami.length;   // los caminos nunca comparten casilla (R6)
+    });
+    return total;
+  }
+
+  /** v0.5: ¿están ocupadas TODAS las casillas del tablero? */
+  function taulerPle(estat) {
+    return casellesOcupades(estat) === estat.nivell.mida * estat.nivell.mida;
+  }
+
+  /**
+   * R1 + R11: nivel superado.
+   * v0.5 · CAMBIO DE REGLA: además de unir todas las parejas, el tablero
+   * debe quedar lleno. Antes bastaba con unir las parejas, y los niveles
+   * se resolvían con atajos (prueba del nivel 18 en v0.4).
+   */
   function nivellSuperat(estat) {
-    return parellesUnides(estat) === estat.nivell.parelles.length;
+    return parellesUnides(estat) === estat.nivell.parelles.length && taulerPle(estat);
   }
 
   /**
@@ -112,7 +132,6 @@ const Logica = (function () {
       estat.actiu = parella;
       return true;
     }
-
     // R4 + R5: pulsar una casilla de un camino lo corta ahí y se continúa.
     // (Si es el extremo libre, el corte no elimina nada: simplemente se retoma.)
     const ocupant = camiEnCasella(estat, casella);
@@ -121,7 +140,6 @@ const Logica = (function () {
       estat.actiu = ocupant.parella;
       return true;
     }
-
     // Casilla vacía: no pasa nada.
     return false;
   }
@@ -228,6 +246,7 @@ const Logica = (function () {
   function verificarSolucio(nivell) {
     const errors = [];
     const ocupades = {};
+
     nivell.parelles.forEach(function (p, i) {
       const s = p.solucio;
       if (!s || s.length < 2) {
@@ -253,6 +272,7 @@ const Logica = (function () {
         ocupades[clau] = i;
       });
     });
+
     // Ningún camino puede pasar por un punto de otra pareja.
     nivell.parelles.forEach(function (p, i) {
       [p.a, p.b].forEach(function (punt) {
@@ -262,6 +282,7 @@ const Logica = (function () {
         }
       });
     });
+
     return errors;
   }
 
@@ -275,7 +296,10 @@ const Logica = (function () {
     camiComplet: camiComplet,
     parellesUnides: parellesUnides,
     nivellSuperat: nivellSuperat,
+    casellesOcupades: casellesOcupades,   // v0.5
+    taulerPle: taulerPle,                 // v0.5
     parellaDelPunt: parellaDelPunt,
     verificarSolucio: verificarSolucio
   };
+
 })();
